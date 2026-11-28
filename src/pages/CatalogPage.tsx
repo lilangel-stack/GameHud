@@ -3,6 +3,7 @@ import { Gamepad2 } from 'lucide-react';
 import { MOCK_GAMES } from '../data/mockGames';
 import { GameCard } from '../components/catalog/GameCard';
 import { GameFilters } from '../components/catalog/GameFilters';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 import type { CatalogFilterState } from '../types/game';
 
 const INITIAL_FILTERS: CatalogFilterState = {
@@ -14,7 +15,13 @@ const INITIAL_FILTERS: CatalogFilterState = {
 
 export const CatalogPage = () => {
   const [filters, setFilters] = useState<CatalogFilterState>(INITIAL_FILTERS);
-  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(() => new Set(['game-elden-ring']));
+  const [favoriteIds, setFavoriteIds] = useLocalStorage<string[]>(
+    'gamehub_favorites',
+    ['game-elden-ring']
+  );
+
+  // Convertimos a Set para búsquedas en tiempo O(1)
+  const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
 
   const handleFilterChange = <K extends keyof CatalogFilterState>(
     key: K,
@@ -28,15 +35,9 @@ export const CatalogPage = () => {
   };
 
   const handleToggleFavorite = (gameId: string) => {
-    setFavoriteIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(gameId)) {
-        next.delete(gameId);
-      } else {
-        next.add(gameId);
-      }
-      return next;
-    });
+    setFavoriteIds((prev) =>
+      prev.includes(gameId) ? prev.filter((id) => id !== gameId) : [...prev, gameId]
+    );
   };
 
   // Estado Derivado puro con useMemo
@@ -102,7 +103,7 @@ export const CatalogPage = () => {
             <GameCard
               key={game.id}
               game={game}
-              isFavorite={favoriteIds.has(game.id)}
+              isFavorite={favoriteSet.has(game.id)}
               onToggleFavorite={handleToggleFavorite}
             />
           ))}

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Star, Heart, Monitor, Gamepad } from 'lucide-react';
 import type { Game, Platform } from '../../types/game';
 
@@ -29,7 +30,11 @@ export const GameCard = ({ game, isFavorite, onToggleFavorite }: GameCardProps) 
       className="group relative flex flex-col rounded-2xl bg-[#131525] border border-slate-800/80 overflow-hidden shadow-lg transition-all duration-300 hover:border-purple-500/50 hover:shadow-2xl hover:shadow-purple-950/30 hover:-translate-y-1"
     >
       {/* Cover image container */}
-      <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full overflow-hidden bg-slate-900">
+      <Link
+        to={`/games/${game.id}`}
+        aria-label={`Ver detalles de ${game.title}`}
+        className="block relative aspect-[16/10] sm:aspect-[4/3] w-full overflow-hidden bg-slate-900"
+      >
         <img
           src={game.coverImage}
           alt={game.title}
@@ -77,14 +82,16 @@ export const GameCard = ({ game, isFavorite, onToggleFavorite }: GameCardProps) 
             </span>
           ))}
         </div>
-      </div>
+      </Link>
 
       {/* Card Content */}
       <div className="flex flex-col flex-1 p-5">
         <div className="flex items-start justify-between gap-2 mb-2">
-          <h3 className="text-base font-bold text-white group-hover:text-purple-300 transition-colors line-clamp-1">
-            {game.title}
-          </h3>
+          <Link to={`/games/${game.id}`} className="hover:underline">
+            <h3 className="text-base font-bold text-white group-hover:text-purple-300 transition-colors line-clamp-1">
+              {game.title}
+            </h3>
+          </Link>
           <span className="text-sm font-semibold text-purple-400 whitespace-nowrap">
             {game.price === 0 ? 'Free' : `$${game.price.toFixed(2)}`}
           </span>

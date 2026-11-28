@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { GameCard } from './GameCard';
 import type { Game } from '../../types/game';
 
@@ -19,8 +20,12 @@ const MOCK_GAME: Game = {
 };
 
 describe('GameCard Component', () => {
+  const renderWithRouter = (ui: React.ReactElement) => {
+    return render(<MemoryRouter>{ui}</MemoryRouter>);
+  };
+
   it('renders title, rating, genres and price correctly', () => {
-    render(
+    renderWithRouter(
       <GameCard
         game={MOCK_GAME}
         isFavorite={false}
@@ -39,7 +44,7 @@ describe('GameCard Component', () => {
     const user = userEvent.setup();
     const handleToggle = vi.fn();
 
-    render(
+    renderWithRouter(
       <GameCard
         game={MOCK_GAME}
         isFavorite={false}
@@ -55,7 +60,7 @@ describe('GameCard Component', () => {
   });
 
   it('displays correct aria-label when game is already favorite', () => {
-    render(
+    renderWithRouter(
       <GameCard
         game={MOCK_GAME}
         isFavorite={true}
