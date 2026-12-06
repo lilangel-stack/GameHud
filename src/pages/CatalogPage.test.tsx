@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { CatalogPage } from './CatalogPage';
@@ -22,8 +22,10 @@ describe('CatalogPage Integration', () => {
     const searchInput = screen.getByRole('searchbox', { name: /buscar juegos por título/i });
     await user.type(searchInput, 'Hollow');
 
-    expect(screen.getByText('Hollow Knight')).toBeInTheDocument();
-    expect(screen.queryByText('Elden Ring')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Hollow Knight')).toBeInTheDocument();
+      expect(screen.queryByText('Elden Ring')).not.toBeInTheDocument();
+    });
   });
 
   it('filters games when clicking a genre pill button', async () => {
@@ -44,11 +46,11 @@ describe('CatalogPage Integration', () => {
     const searchInput = screen.getByRole('searchbox', { name: /buscar juegos por título/i });
     await user.type(searchInput, 'JuegoInexistente123');
 
-    expect(screen.getByText(/no se encontraron videojuegos/i)).toBeInTheDocument();
+    expect(await screen.findByText(/no se encontraron videojuegos/i)).toBeInTheDocument();
 
     const resetButton = screen.getByRole('button', { name: /restablecer todos los filtros/i });
     await user.click(resetButton);
 
-    expect(screen.getByText('Elden Ring')).toBeInTheDocument();
+    expect(await screen.findByText('Elden Ring')).toBeInTheDocument();
   });
 });

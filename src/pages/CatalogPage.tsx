@@ -4,6 +4,7 @@ import { MOCK_GAMES } from '../data/mockGames';
 import { GameCard } from '../components/catalog/GameCard';
 import { GameFilters } from '../components/catalog/GameFilters';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { useDebounce } from '../hooks/useDebounce';
 import type { CatalogFilterState } from '../types/game';
 
 const INITIAL_FILTERS: CatalogFilterState = {
@@ -15,6 +16,7 @@ const INITIAL_FILTERS: CatalogFilterState = {
 
 export const CatalogPage = () => {
   const [filters, setFilters] = useState<CatalogFilterState>(INITIAL_FILTERS);
+  const debouncedSearch = useDebounce(filters.search, 300);
   const [favoriteIds, setFavoriteIds] = useLocalStorage<string[]>(
     'gamehub_favorites',
     ['game-elden-ring']
@@ -40,9 +42,9 @@ export const CatalogPage = () => {
     );
   };
 
-  // Estado Derivado puro con useMemo
+  // Estado Derivado puro con useMemo (usando debouncedSearch para evitar filtrar en cada tecla)
   const filteredAndSortedGames = useMemo(() => {
-    const cleanSearch = filters.search.trim().toLowerCase();
+    const cleanSearch = debouncedSearch.trim().toLowerCase();
 
     return MOCK_GAMES.filter((game) => {
       // 1. Filtro por búsqueda de texto en título o descripción
@@ -75,7 +77,7 @@ export const CatalogPage = () => {
           return 0;
       }
     });
-  }, [filters]);
+  }, [debouncedSearch, filters.genre, filters.platform, filters.sortBy]);
 
   return (
     <div className="space-y-6">
