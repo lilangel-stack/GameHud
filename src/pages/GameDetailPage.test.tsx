@@ -3,10 +3,20 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { GameDetailPage } from './GameDetailPage';
+import {
+  useLibraryStore,
+  INITIAL_LIBRARY_ENTRIES,
+  INITIAL_CUSTOM_LISTS,
+} from '../stores/useLibraryStore';
 
 describe('GameDetailPage Component', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    useLibraryStore.setState({
+      entries: [...INITIAL_LIBRARY_ENTRIES],
+      favoriteIds: ['game-elden-ring'],
+      customLists: INITIAL_CUSTOM_LISTS.map((l) => ({ ...l, gameIds: [...l.gameIds] })),
+    });
   });
 
   const renderWithRoute = (initialPath: string) => {
@@ -30,23 +40,30 @@ describe('GameDetailPage Component', () => {
     expect(screen.getByText('PlayStation')).toBeInTheDocument();
   });
 
-  it('toggles favorite status and persists it to localStorage', async () => {
+  it('toggles favorite status in the global Zustand store', async () => {
     const user = userEvent.setup();
     renderWithRoute('/games/game-elden-ring');
 
-    // Inicialmente Elden Ring viene como favorito por defecto en nuestra configuración
     const favButton = screen.getByRole('button', { name: /quitar de favoritos/i });
     expect(favButton).toBeInTheDocument();
 
-    // Hacemos click para quitarlo
     await user.click(favButton);
 
-    const updatedButton = screen.getByRole('button', { name: /agregar a favoritos/i });
-    expect(updatedButton).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /agregar a favoritos/i })).toBeInTheDocument();
+    expect(useLibraryStore.getState().favoriteIds).not.toContain('game-elden-ring');
+  });
 
-    // Verificamos que se sincronizó en localStorage
-    const savedFavs = JSON.parse(window.localStorage.getItem('gamehub_favorites') || '[]');
-    expect(savedFavs).not.toContain('game-elden-ring');
+  it('adds and removes a game from the personal library', async () => {
+    const user = userEvent.setup();
+    renderWithRoute('/games/game-cyberpunk-2077');
+
+    const addButton = screen.getByRole('button', { name: /agregar a biblioteca/i });
+    await user.click(addButton);
+
+    expect(screen.getByRole('button', { name: /en tu biblioteca/i })).toBeInTheDocument();
+    expect(
+      useLibraryStore.getState().entries.some((e) => e.gameId === 'game-cyberpunk-2077')
+    ).toBe(true);
   });
 
   it('renders not found state when gameId does not exist', () => {

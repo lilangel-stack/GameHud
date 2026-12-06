@@ -10,9 +10,11 @@ import {
   Share2,
   Tag,
   Monitor,
+  Check,
+  Plus,
 } from 'lucide-react';
 import { MOCK_GAMES } from '../data/mockGames';
-import { useLocalStorage } from '../hooks/useLocalStorage';
+import { useLibraryStore } from '../stores/useLibraryStore';
 import type { Platform } from '../types/game';
 
 const renderPlatformIcon = (platform: Platform) => {
@@ -28,11 +30,16 @@ export const GameDetailPage = () => {
   const { gameId } = useParams<{ gameId: string }>();
   const navigate = useNavigate();
 
-  // Favoritos sincronizados con LocalStorage
-  const [favoriteIds, setFavoriteIds] = useLocalStorage<string[]>(
-    'gamehub_favorites',
-    ['game-elden-ring']
+  // Estado global desde Zustand con selectores granulares
+  const isFavorite = useLibraryStore((state) =>
+    gameId ? state.favoriteIds.includes(gameId) : false
   );
+  const isInLibrary = useLibraryStore((state) =>
+    gameId ? state.entries.some((entry) => entry.gameId === gameId) : false
+  );
+  const toggleFavorite = useLibraryStore((state) => state.toggleFavorite);
+  const addGame = useLibraryStore((state) => state.addGame);
+  const removeGame = useLibraryStore((state) => state.removeGame);
 
   // Asegurar que la página inicie arriba en cada transición
   useEffect(() => {
@@ -62,15 +69,16 @@ export const GameDetailPage = () => {
     );
   }
 
-  const isFavorite = favoriteIds.includes(game.id);
-
   const handleToggleFavorite = () => {
-    setFavoriteIds((prev) => {
-      if (prev.includes(game.id)) {
-        return prev.filter((id) => id !== game.id);
-      }
-      return [...prev, game.id];
-    });
+    toggleFavorite(game.id);
+  };
+
+  const handleToggleLibrary = () => {
+    if (isInLibrary) {
+      removeGame(game.id);
+    } else {
+      addGame(game.id);
+    }
   };
 
   // Formato legible de fecha
@@ -150,9 +158,22 @@ export const GameDetailPage = () => {
 
             <button
               type="button"
-              className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-sm tracking-wide shadow-xl shadow-purple-900/40 transition-all hover:scale-[1.02] cursor-pointer"
+              onClick={handleToggleLibrary}
+              className={`inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl font-bold text-sm tracking-wide transition-all hover:scale-[1.02] cursor-pointer ${
+                isInLibrary
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-500/40'
+                  : 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-xl shadow-purple-900/40'
+              }`}
             >
-              + Agregar a Biblioteca
+              {isInLibrary ? (
+                <>
+                  <Check className="w-4 h-4" /> En tu Biblioteca
+                </>
+              ) : (
+                <>
+                  <Plus className="w-4 h-4" /> Agregar a Biblioteca
+                </>
+              )}
             </button>
           </div>
         </div>

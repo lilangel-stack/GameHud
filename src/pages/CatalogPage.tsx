@@ -3,8 +3,8 @@ import { Gamepad2 } from 'lucide-react';
 import { MOCK_GAMES } from '../data/mockGames';
 import { GameCard } from '../components/catalog/GameCard';
 import { GameFilters } from '../components/catalog/GameFilters';
-import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useDebounce } from '../hooks/useDebounce';
+import { useLibraryStore } from '../stores/useLibraryStore';
 import type { CatalogFilterState } from '../types/game';
 
 const INITIAL_FILTERS: CatalogFilterState = {
@@ -17,10 +17,8 @@ const INITIAL_FILTERS: CatalogFilterState = {
 export const CatalogPage = () => {
   const [filters, setFilters] = useState<CatalogFilterState>(INITIAL_FILTERS);
   const debouncedSearch = useDebounce(filters.search, 300);
-  const [favoriteIds, setFavoriteIds] = useLocalStorage<string[]>(
-    'gamehub_favorites',
-    ['game-elden-ring']
-  );
+  const favoriteIds = useLibraryStore((state) => state.favoriteIds);
+  const toggleFavorite = useLibraryStore((state) => state.toggleFavorite);
 
   // Convertimos a Set para búsquedas en tiempo O(1)
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
@@ -37,9 +35,7 @@ export const CatalogPage = () => {
   };
 
   const handleToggleFavorite = (gameId: string) => {
-    setFavoriteIds((prev) =>
-      prev.includes(gameId) ? prev.filter((id) => id !== gameId) : [...prev, gameId]
-    );
+    toggleFavorite(gameId);
   };
 
   // Estado Derivado puro con useMemo (usando debouncedSearch para evitar filtrar en cada tecla)

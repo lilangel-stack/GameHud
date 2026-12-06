@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { NavItem } from '../../types/navigation';
+import { useLibraryStore } from '../../stores/useLibraryStore';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -20,12 +21,14 @@ interface SidebarProps {
 const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Dashboard', path: '/', icon: LayoutDashboard },
   { label: 'Explorar', path: '/catalog', icon: Compass },
-  { label: 'Biblioteca', path: '/library', icon: Library, badge: '12' },
+  { label: 'Biblioteca', path: '/library', icon: Library },
   { label: 'Minijuegos', path: '/minigames', icon: Gamepad2, badge: 'XP+' },
   { label: 'Perfil Gamer', path: '/profile', icon: User },
 ];
 
 export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
+  // Selector granular: Sidebar solo se re-renderiza si cambia la cantidad de juegos
+  const libraryCount = useLibraryStore((state) => state.entries.length);
   return (
     <>
       {/* Backdrop for mobile */}
@@ -76,6 +79,7 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
           </span>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
+            const badgeValue = item.path === '/library' ? libraryCount : item.badge;
             return (
               <NavLink
                 key={item.path}
@@ -100,7 +104,7 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
                       <span>{item.label}</span>
                     </div>
 
-                    {item.badge && (
+                    {badgeValue !== undefined && (
                       <span
                         className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
                           isActive
@@ -108,7 +112,7 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
                             : 'bg-slate-800 text-slate-400'
                         }`}
                       >
-                        {item.badge}
+                        {badgeValue}
                       </span>
                     )}
                   </>
